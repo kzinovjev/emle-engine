@@ -5,6 +5,7 @@ Changelog
 -----------------------------------------------------------------------------
 
 * Please add an item to this CHANGELOG for any new features or bug fixes when creating a PR.
+* `MACEEMLEJoint` can evaluate the MACE of an EMLE-MACE model with the CUDA kernels of [Symmetrix](https://github.com/wcwitt/symmetrix): pass the JSON file written by `emle-mace-extract-symmetrix` as `mace_model`. The kernels are compiled on first use from the Symmetrix sources that `SYMMETRIX_SOURCE` points to.
 
 [2.2.1](https://github.com/chemle/emle-engine/compare/v2.2.0...v2.2.1) - Dec 2026
 -----------------------------------------------------------------------------

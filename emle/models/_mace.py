@@ -900,6 +900,8 @@ class MACEEMLEJoint(_torch.nn.Module):
             Name of the MACE model(s) to use.
             Available pre-trained models are 'mace-off23-small', 'mace-off23-medium', 'mace-off23-large'.
             To use a locally trained MACE model, provide the path to the model file.
+            A file ending in '.json', written by emle-mace-extract-symmetrix, is
+            evaluated with the CUDA kernels of Symmetrix (see _symmetrix.py).
             If None, the MACE-OFF23(S) model will be used by default.
             If more than one model is provided, only the energy from the first model will be returned
             in the forward pass, but the energy and forces from all models will be stored.
@@ -1014,6 +1016,15 @@ class MACEEMLEJoint(_torch.nn.Module):
 
         self._mace_models = _torch.nn.ModuleList()
         for model in mace_model:
+            # A model extracted for Symmetrix (emle-mace-extract-symmetrix).
+            if isinstance(model, str) and model.endswith(".json"):
+                from ._symmetrix import SymmetrixEMLEMACE as _SymmetrixEMLEMACE
+
+                self._mace_models.append(
+                    _SymmetrixEMLEMACE(model, self._dtype).to(device)
+                )
+                continue
+
             source_model = self._load_mace_model(model, device)
 
             # Already-compiled models (RecursiveScriptModule) cannot have their
@@ -1452,6 +1463,8 @@ class MACEEMLEJoint(_torch.nn.Module):
                 "shifts": shifts,
                 "cell": self._cell if cell_i is None else cell_i,
                 "total_charge": total_charge,
+                # Read on the host by SymmetrixEMLEMACE.
+                "state": _torch.tensor(i),
             }
 
             # Run MACE once, reusing its output to feed EMLE via external_params.
